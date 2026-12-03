@@ -1,293 +1,100 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Days Until Ayli Is Home ✨</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Canvas Confetti for celebratory bursts -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['"Playfair Display"', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        cream: '#FFFDF9',
-                        sand: '#F7EFE5',
-                        terracotta: '#D96B43',
-                        terracottaDark: '#B8522E',
-                        gold: '#E5A93C',
-                        espresso: '#2D241E',
-                        taupe: '#786A61'
-                    },
-                    animation: {
-                        'float-slow': 'float 8s ease-in-out infinite',
-                        'float-delayed': 'float 10s ease-in-out 3s infinite',
-                        'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0px) scale(1)' },
-                            '50%': { transform: 'translateY(-20px) scale(1.05)' },
-                        },
-                        pulseSoft: {
-                            '0%, 100%': { opacity: '0.85', transform: 'scale(1)' },
-                            '50%': { opacity: '1', transform: 'scale(1.02)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* Subtle custom scrollbar and smooth transitions */
-        body {
-            background: linear-gradient(145deg, #FFFDF9 0%, #FDF3E7 50%, #F9E6D2 100%);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-        
-        /* Glassmorphism card effect */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.78);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 20px 40px -15px rgba(184, 82, 46, 0.12), 0 4px 12px -2px rgba(45, 36, 30, 0.04);
-        }
-
-        /* Number box subtle inner shadow */
-        .time-box {
-            background: linear-gradient(180deg, #FFFFFF 0%, #FAF4EC 100%);
-            border: 1px solid rgba(229, 169, 60, 0.25);
-            box-shadow: 0 8px 20px -6px rgba(45, 36, 30, 0.08);
-        }
-
-        /* Floating bokeh circles */
-        .bokeh {
-            position: fixed;
-            border-radius: 9999px;
-            pointer-events: none;
-            z-index: 0;
-            filter: blur(45px);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Days Until Ayli Is Home</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #ffe4d6, #ffd6e0); padding: 20px; color: #222;
+  }
+  .card {
+    background: #fff; border-radius: 24px; padding: 32px 24px; max-width: 440px; width: 100%;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.08); text-align: center;
+  }
+  .badge {
+    display: inline-block; background: #fff0e8; color: #d95d39; font-weight: 700;
+    font-size: 13px; padding: 6px 14px; border-radius: 99px; margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  .sub { color: #666; margin: 0 0 24px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 24px; }
+  .box { background: #f8f6fa; border-radius: 16px; padding: 14px 6px; border: 1px solid #ece8f0; }
+  .num { display: block; font-size: 30px; font-weight: 800; color: #d95d39; }
+  .lbl { font-size: 11px; font-weight: 700; color: #777; text-transform: uppercase; }
+  .prog-wrap { background: #f8f6fa; border-radius: 16px; padding: 16px; margin-bottom: 20px; text-align: left; }
+  .prog-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .track { height: 12px; background: #e5e0eb; border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+  .fill { height: 100%; width: 0%; background: #d95d39; border-radius: 99px; transition: width 0.5s; }
+  .dates { display: flex; justify-content: space-between; font-size: 12px; color: #777; }
+  button {
+    width: 100%; background: #d95d39; color: #fff; border: none; border-radius: 14px;
+    padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .status { margin-top: 8px; font-size: 13px; color: #d95d39; font-weight: 600; min-height: 18px; }
+  .clock { margin-top: 16px; padding-top: 14px; border-top: 1px solid #eee; font-size: 13px; color: #777; }
+</style>
 </head>
-<body class="font-sans text-espresso antialiased selection:bg-terracotta selection:text-white flex flex-col justify-between relative">
+<body>
+<div class="card">
+  <div class="badge">✈️ SOFIA BOUND</div>
+  <h1>Days Until Ayli Is Home</h1>
+  <p class="sub">Landing in Sofia on Dec 23 at 23:00</p>
+  <div class="grid">
+    <div class="box"><span class="num" id="d">00</span><span class="lbl">Days</span></div>
+    <div class="box"><span class="num" id="h">00</span><span class="lbl">Hours</span></div>
+    <div class="box"><span class="num" id="m">00</span><span class="lbl">Mins</span></div>
+    <div class="box"><span class="num" id="s">00</span><span class="lbl">Secs</span></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-top"><span>Journey Progress</span><span id="pct" style="color:#d95d39">0%</span></div>
+    <div class="track"><div class="fill" id="bar"></div></div>
+    <div class="dates"><span>Left: Aug 23</span><span>Home: Dec 23, 23:00</span></div>
+  </div>
+  <button onclick="sendHug()">🤗 Send Ayli a Hug</button>
+  <div class="status" id="msg"></div>
+  <div class="clock" id="clk">Sofia time loading...</div>
+</div>
 
-    <!-- Ambient Warm Bokeh Background Shapes -->
-    <div class="bokeh w-72 h-72 bg-amber-200/40 -top-10 -left-10 animate-float-slow"></div>
-    <div class="bokeh w-96 h-96 bg-orange-200/35 top-1/3 -right-20 animate-float-delayed"></div>
-    <div class="bokeh w-80 h-80 bg-rose-200/30 -bottom-16 left-1/4 animate-float-slow"></div>
+<script>
+  var start = new Date("2026-08-23T00:00:00+03:00").getTime();
+  var end = new Date("2026-12-23T23:00:00+02:00").getTime();
+  var hugs = 0;
 
-    <!-- Main Container -->
-    <main class="relative z-10 w-full max-w-2xl mx-auto px-4 py-8 sm:py-12 flex-grow flex flex-col justify-center">
-        
-        <!-- Main Card -->
-        <div class="glass-card rounded-3xl p-6 sm:p-10 text-center transition-all duration-500">
-            
-            <!-- Top Pill Badge -->
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/80 border border-amber-200/80 text-amber-900 text-xs sm:text-sm font-semibold tracking-wide uppercase mb-5 shadow-sm">
-                <span class="relative flex h-2.5 w-2.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-terracotta"></span>
-                </span>
-                <span id="status-badge">Homecoming Countdown</span>
-            </div>
+  function tick() {
+    var now = new Date().getTime();
+    var diff = end - now;
 
-            <!-- Main Headline -->
-            <h1 id="main-heading" class="font-serif text-3xl sm:text-5xl font-bold text-espresso tracking-tight leading-tight mb-3">
-                Days Until <span class="text-terracotta italic">Ayli</span> Is Home
-            </h1>
+    if (diff > 0) {
+      var days = Math.floor(diff / 86400000);
+      var hours = Math.floor((diff % 86400000) / 3600000);
+      var mins = Math.floor((diff % 3600000) / 60000);
+      var secs = Math.floor((diff % 60000) / 1000);
 
-            <!-- Arrival Date Subtitle -->
-            <p id="sub-heading" class="text-taupe text-sm sm:text-base font-medium mb-8 flex items-center justify-center gap-1.5 flex-wrap">
-                <svg class="w-4 h-4 text-terracotta inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                <span>Landing in Sofia: <strong>Wed, Dec 23, 2026 at 23:00 EET</strong></span>
-            </p>
+      document.getElementById("d").innerText = days < 10 ? "0" + days : days;
+      document.getElementById("h").innerText = hours < 10 ? "0" + hours : hours;
+      document.getElementById("m").innerText = mins < 10 ? "0" + mins : mins;
+      document.getElementById("s").innerText = secs < 10 ? "0" + secs : secs;
+    }
 
-            <!-- Countdown Grid (Hidden when countdown reaches 0) -->
-            <div id="countdown-grid" class="grid grid-cols-4 gap-2.5 sm:gap-4 mb-8">
-                <!-- Days -->
-                <div class="time-box rounded-2xl py-4 px-2 sm:py-6 sm:px-4 flex flex-col items-center justify-center">
-                    <span id="days" class="font-serif text-3xl sm:text-5xl font-bold text-espresso tabular-nums leading-none">20</span>
-                    <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-taupe mt-2">Days</span>
-                </div>
-                <!-- Hours -->
-                <div class="time-box rounded-2xl py-4 px-2 sm:py-6 sm:px-4 flex flex-col items-center justify-center">
-                    <span id="hours" class="font-serif text-3xl sm:text-5xl font-bold text-espresso tabular-nums leading-none">00</span>
-                    <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-taupe mt-2">Hours</span>
-                </div>
-                <!-- Minutes -->
-                <div class="time-box rounded-2xl py-4 px-2 sm:py-6 sm:px-4 flex flex-col items-center justify-center">
-                    <span id="minutes" class="font-serif text-3xl sm:text-5xl font-bold text-espresso tabular-nums leading-none">00</span>
-                    <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-taupe mt-2">Mins</span>
-                </div>
-                <!-- Seconds -->
-                <div class="time-box rounded-2xl py-4 px-2 sm:py-6 sm:px-4 flex flex-col items-center justify-center relative overflow-hidden">
-                    <span id="seconds" class="font-serif text-3xl sm:text-5xl font-bold text-terracotta tabular-nums leading-none">00</span>
-                    <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-taupe mt-2">Secs</span>
-                </div>
-            </div>
+    var pct = ((now - start) / (end - start)) * 100;
+    if (pct < 0) pct = 0;
+    if (pct > 100) pct = 100;
+    document.getElementById("bar").style.width = pct.toFixed(1) + "%";
+    document.getElementById("pct").innerText = pct.toFixed(1) + "%";
 
-            <!-- Celebratory "Ayli Is Home!" Banner (Shown only when timer hits zero) -->
-            <div id="celebration-banner" class="hidden my-6 p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-amber-100 via-orange-100 to-rose-100 border border-amber-300/60 shadow-inner">
-                <div class="text-4xl sm:text-5xl mb-3">🏡🥂✨</div>
-                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-terracottaDark mb-2">
-                    Welcome Home to Sofia, Ayli!
-                </h2>
-                <p class="text-espresso/85 text-sm sm:text-base max-w-md mx-auto">
-                    Touchdown in Sofia! The wait is officially over—let the hugs, catching up, and holiday celebrations begin!
-                </p>
-            </div>
+    document.getElementById("clk").innerText = "Sofia time: " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Sofia" });
+  }
 
-            <!-- Journey Progress Bar Section -->
-            <div class="bg-sand/70 rounded-2xl p-4 sm:p-5 mb-8 border border-amber-900/5 text-left">
-                <div class="flex justify-between items-center text-xs sm:text-sm font-semibold mb-2">
-                    <span class="text-taupe flex items-center gap-1.5">
-                        <span>✈️ Journey Progress</span>
-                    </span>
-                    <span id="progress-percent" class="text-terracotta font-bold">0%</span>
-                </div>
-                
-                <!-- Progress Track -->
-                <div class="w-full h-3.5 bg-white rounded-full overflow-hidden p-0.5 border border-amber-900/10 shadow-inner">
-                    <div id="progress-bar" class="h-full bg-gradient-to-r from-gold via-amber-500 to-terracotta rounded-full transition-all duration-700 ease-out relative" style="width: 0%;">
-                    </div>
-                </div>
+  function sendHug() {
+    hugs++;
+    document.getElementById("msg").innerText = "Hug #" + hugs + " sent to Ayli! ❤️";
+  }
 
-                <div class="flex justify-between items-center text-[11px] sm:text-xs text-taupe/80 mt-2">
-                    <span>Left Aug 23, 2026</span>
-                    <span id="progress-status-text">Getting closer every second</span>
-                    <span>Sofia Dec 23 • 23:00</span>
-                </div>
-            </div>
-
-            <!-- Interactive Family Cheer / Hug Section -->
-            <div class="pt-2 border-t border-amber-900/10 flex flex-col items-center">
-                <p id="cheer-message" class="text-sm sm:text-base font-medium text-espresso min-h-[1.75rem] mb-4 transition-all duration-300">
-                    Tap below to send Ayli a welcome home cheer! 💛
-                </p>
-
-                <button 
-                    id="cheer-btn"
-                    onclick="sendHug()"
-                    class="group relative inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-gradient-to-r from-terracotta to-amber-600 hover:from-terracottaDark hover:to-amber-700 text-white font-semibold text-base sm:text-lg shadow-lg shadow-terracotta/25 hover:shadow-xl hover:shadow-terracotta/30 active:scale-95 transition-all duration-200 cursor-pointer touch-manipulation"
-                >
-                    <span class="text-xl group-hover:scale-125 transition-transform duration-200">🤗</span>
-                    <span>Send Welcome Home Hug</span>
-                </button>
-
-                <!-- Local Hugs Counter -->
-                <div class="mt-3.5 inline-flex items-center gap-1.5 text-xs sm:text-sm text-taupe font-medium bg-white/60 px-3.5 py-1 rounded-full border border-amber-900/5">
-                    <span>❤️</span>
-                    <span>Hugs sent from this device: <strong id="hug-count" class="text-espresso">0</strong></span>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Timezone & Share Footer Note -->
-        <footer class="mt-6 text-center px-4">
-            <p id="timezone-note" class="text-xs text-taupe/80 mb-3">
-                Synchronized to Sofia, Bulgaria time (23:00 EET / UTC+2)
-            </p>
-            <button 
-                onclick="copyShareLink()"
-                id="share-btn"
-                class="inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta hover:text-terracottaDark bg-white/70 hover:bg-white px-4 py-2 rounded-full border border-terracotta/20 shadow-sm transition-all cursor-pointer"
-            >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
-                </svg>
-                <span id="share-text">Copy Link for Family Chat</span>
-            </button>
-        </footer>
-
-    </main>
-
-    <script>
-        // ==========================================
-        // CONFIGURATION & DATES (BULGARIAN TIME)
-        // ==========================================
-        // Departure date: August 23, 2026 at 23:00 Bulgarian Summer Time (EEST, UTC+3)
-        const START_DATE = new Date('2026-08-23T23:00:00+03:00').getTime(); 
-        // Target landing date: December 23, 2026 at 23:00 Bulgarian Standard Time (EET, UTC+2)
-        const TARGET_DATE = new Date('2026-12-23T23:00:00+02:00').getTime();
-
-        // Sweet rotating messages when family members click the hug button
-// ... existing code ... -->
-        // Display live current time in Sofia alongside the target arrival time
-        function updateSofiaClockNote() {
-            try {
-                const sofiaNow = new Intl.DateTimeFormat('en-GB', {
-                    timeZone: 'Europe/Sofia',
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit',
-                    hour12: false
-                }).format(new Date());
-                document.getElementById('timezone-note').textContent = 
-                    `Landing Dec 23 at 23:00 Sofia time • Current Sofia time: ${sofiaNow} EET`;
-            } catch (e) {
-                document.getElementById('timezone-note').textContent = 
-                    `Synchronized to Sofia, Bulgaria time (23:00 EET / UTC+2)`;
-            }
-        }
-
-        // ==========================================
-        // LIVE COUNTDOWN & PROGRESS LOGIC
-        // ==========================================
-        function updateCountdown() {
-            updateSofiaClockNote();
-            const now = Date.now();
-            const distance = TARGET_DATE - now;
-
-            // Calculate journey progress percentage (Aug 23 -> Dec 23)
-            const totalDuration = TARGET_DATE - START_DATE;
-            const elapsed = now - START_DATE;
-            let progressPercent = (elapsed / totalDuration) * 100;
-            progressPercent = Math.max(0, Math.min(100, progressPercent)); // Clamp between 0 and 100
-
-            // Update Progress Bar UI
-            const progressBar = document.getElementById('progress-bar');
-            const progressLabel = document.getElementById('progress-percent');
-            const progressStatus = document.getElementById('progress-status-text');
-
-            progressBar.style.width = `${progressPercent.toFixed(1)}%`;
-            progressLabel.textContent = `${Math.floor(progressPercent)}%`;
-
-            // Check if Ayli is home! (Countdown reached 0)
-            if (distance <= 0) {
-                document.getElementById('countdown-grid').classList.add('hidden');
-                document.getElementById('celebration-banner').classList.remove('hidden');
-                document.getElementById('status-badge').textContent = "She's Here!";
-                document.getElementById('main-heading').innerHTML = `<span class="text-terracotta italic">Ayli</span> Is Home!`;
-                document.getElementById('sub-heading').innerHTML = `<span>Landed in Sofia • <strong>Wed, Dec 23, 2026 at 23:00 EET</strong> 🎉</span>`;
-                progressStatus.textContent = "100% Complete — Welcome Home!";
-
-                if (!hasCelebrated) {
-                    hasCelebrated = true;
-                    launchCelebrationConfetti();
-                }
-                return;
-            }
-// ... existing code ... -->
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
